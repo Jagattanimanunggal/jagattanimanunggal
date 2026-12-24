@@ -1569,6 +1569,44 @@
       if (btnLogoutDesktop) btnLogoutDesktop.onclick = handleLogout;
       if (btnLogoutMobile) btnLogoutMobile.onclick = handleLogout;
 
+      // Dashboard Update event
+      const btnUpdateDashboard = document.getElementById('btn-update-dashboard');
+      if (btnUpdateDashboard) btnUpdateDashboard.onclick = () => handleManualUpdate(btnUpdateDashboard);
+
+      // Kios events (Admin)
+      const btnUpdateKios = document.getElementById('btn-update-kios');
+      if (btnUpdateKios) btnUpdateKios.onclick = () => handleManualUpdate(btnUpdateKios);
+
+      const btnAddKios = document.getElementById('btn-add-kios');
+      if (btnAddKios) btnAddKios.onclick = () => openKiosFormModal();
+
+      document.querySelectorAll('[data-edit-kios]').forEach(btn => {
+        btn.onclick = () => {
+          const k = state.kiosList.find(x => x.id === btn.getAttribute('data-edit-kios'));
+          if (k) openKiosFormModal(k);
+        };
+      });
+
+      document.querySelectorAll('[data-del-kios]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute('data-del-kios');
+          try {
+            if (IS_PREVIEW) {
+              previewStore.kios = previewStore.kios.filter(x => x.id !== id);
+              previewStore.produk = previewStore.produk.filter(p => p.kios_id !== id);
+            } else {
+              const { error } = await supabase.from('kios').delete().eq('id', id);
+              if (error) throw error;
+            }
+            await loadData();
+            render();
+            showToast('Kios / Gudang berhasil dihapus.');
+          } catch (err) {
+            showToast('Gagal menghapus kios: ' + err.message, 'error');
+          }
+        };
+      });
+
       document.querySelectorAll('[data-lunas-resi]').forEach(btn => {
         btn.onclick = async () => {
           const key = btn.getAttribute('data-lunas-resi');
