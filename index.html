@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jagat Tani Manunggal</title>
+
+  <!-- PWA Manifest via Data URI (1 File) -->
+  <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Jagat%20Tani%20Manunggal%22%2C%22short_name%22%3A%22JTM%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%2315803d%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2720%27%20fill%3D%27%2315803d%27%2F%3E%3Ctext%20x%3D%2750%27%20y%3D%2762%27%20font-size%3D%2742%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%3EJTM%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D' />
+
+  <meta name="theme-color" content="#15803d" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    /* Full Page Overlay untuk Blogger tanpa edit XML */
+    #jtm-app-root {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background-color: #f8fafc;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      overflow-y: auto;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+    }
+
+    /* Overlay lembut agar teks tetap terbaca saat ada gambar tema */
+    .jtm-bg-overlay {
+      min-height: 100%;
+      width: 100%;
+      background: rgba(248, 250, 252, 0.86);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Gaya Glassmorphism Corporate (dioptimalkan agar ringan / anti-lag) */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.06);
+    }
+
+    .glass-sidebar {
+      background: rgba(255, 255, 255, 0.95);
+      border-right: 1px solid rgba(226, 232, 240, 0.85);
+    }
+
+    .glass-bottom-nav {
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Scrollbar halus */
+    #jtm-app-root::-webkit-scrollbar,
+    .overflow-x-auto::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    #jtm-app-root::-webkit-scrollbar-thumb,
+    .overflow-x-auto::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.5);
+      border-radius: 999px;
+    }
+
+    /* Responsif Sidebar (Desktop) & Bottom Nav (Mobile) */
+    @media (min-width: 768px) {
+      .jtm-sidebar {
+        display: flex;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 260px;
+        z-index: 40;
+      }
+      .jtm-main-content {
+        margin-left: 260px;
+        width: calc(100% - 260px);
+        max-width: 1200px;
+        padding-bottom: 2rem;
+      }
+      .jtm-bottom-nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .jtm-sidebar {
+        display: none;
+      }
+      .jtm-main-content {
+        margin-left: 0;
+        width: 100%;
+        padding-bottom: 5.5rem;
+      }
+      .jtm-bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+      }
+    }
+
+    /* Animasi transisi */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="jtm-app-root">
+    <div id="jtm-overlay" class="jtm-bg-overlay">
+      <div class="flex items-center justify-center min-h-screen">
+        <div class="text-center">
+          <i class="fa-solid fa-circle-notch fa-spin text-3xl text-emerald-700 mb-3"></i>
+          <p class="text-sm font-medium text-slate-600">Memuat Jagat Tani Manunggal...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container Toast & Modal -->
+  <div id="jtm-toast-container" class="fixed top-4 right-4 z-[1000001] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="jtm-modal-container" class="fixed inset-0 z-[1000000] hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4"></div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    // =========================================================================
+    // KONFIGURASI APLIKASI
+    // =========================================================================
+    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & data dummy hilang dan terhubung 100% ke Supabase
+    const SUPABASE_URL = "https://jzzqzgofmmyclurvwgmr.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_7G70yjMdODQtXoiYSmTtiw_xdSx7LFq";
+
+    const supabase = (!IS_PREVIEW && SUPABASE_URL.startsWith('http'))
+      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // Data dummy minimalis (HANYA digunakan saat IS_PREVIEW = true)
+    const previewStore = {
+      tema: {
+        nama_aplikasi: 'Jagat Tani Manunggal',
+        bg_image_url: '',
+        logo_url: ''
+      },
+      kios: [
+        {
+          id: 'k1',
+          kode_kios: 'KIOS-01',
+          nama_kios: 'Kordon Agro Sumedang',
+          alamat: 'Jl. Raya Sumedang No. 12',
+          no_hp: '081234567890',
+          username: 'kios1',
+          password: '123',
+          status: 'aktif'
+        }
+      ],
+      produk: [
+        {
+          id: 'p1',
+          kios_id: 'k1',
+          nama_produk: 'Furadan 3 WG',
+          kategori: 'Obat',
+          berat: '1 kg',
+          stok: 25,
+          satuan: 'pcs',
+          harga: 35000,
+          keterangan: 'Insektisida / Nematisida',
+          gambar_url: ''
+        },
+        {
+          id: 'p2',
+          kios_id: 'k1',
+          nama_produk: 'Pemulus 80 WG',
+          kategori: 'Obat',
+          berat: '500 gr',
+          stok: 18,
+          satuan: 'pcs',
+          harga: 47500,
+          keterangan: 'Fungisida',
+          gambar_url: ''
+        }
+      ],
+      utang: [
+        {
+          id: 'u1',
+          kios_id: 'k1',
+          tanggal: '2026-12-24',
+          no_resi: 'JNT-3245765432',
+          produk_id: 'p1',
+          nama_produk: 'Furadan 3 WG',
+          harga_satuan: 35000,
+          jumlah: 2,
+          total_uang: 70000,
+          status: 'belum_lunas'
+        },
+        {
+          id: 'u2',
+          kios_id: 'k1',
+          tanggal: '2026-12-24',
+          no_resi: 'JNT-3245765432',
+          produk_id: 'p2',
+          nama_produk: 'Pemulus 80 WG',
+          harga_satuan: 47500,
+          jumlah: 2,
+          total_uang: 95000,
+          status: 'belum_lunas'
+        }
+      ]
+    };
+
+    // State Global Aplikasi
+    const state = {
+      user: null,
+      activeTab: 'dashboard',
+      theme: { nama_aplikasi: 'Jagat Tani Manunggal', bg_image_url: '', logo_url: '' },
+      kiosList: [],
+      produkList: [],
+      utangList: [],
+      searchQuery: '',
+      filterKiosId: 'all',
+      filterUtangKiosId: 'all'
+    };
+
+    // =========================================================================
+    // HELPER & UTILITAS
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRupiah(num) {
+      const n = Number(num) || 0;
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('jtm-toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const bg = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-sky-600 text-white'
+          : 'bg-emerald-700 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in ${bg}`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : type === 'info' ? 'fa-circle-info' : 'fa-circle-check'}"></i> <span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 3000);
+    }
+
+    function openModal(title, bodyHtml) {
+      const container = document.getElementById('jtm-modal-container');
+      if (!container) return;
+      container.classList.remove('hidden');
+      container.classList.add('flex');
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden fade-in">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+            <h3 class="text-base font-extrabold text-slate-800">${escapeHtml(title)}</h3>
+            <button id="jtm-modal-close" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="p-5 overflow-y-auto">${bodyHtml}</div>
+        </div>
+      `;
+      document.getElementById('jtm-modal-close').onclick = closeModal;
+      container.onclick = (e) => {
+        if (e.target === container) closeModal();
+      };
+    }
+
+    function closeModal() {
+      const container = document.getElementById('jtm-modal-container');
+      if (!container) return;
+      container.classList.add('hidden');
+      container.classList.remove('flex');
+      container.innerHTML = '';
+    }
+
+    function compressImage(file, maxSize = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getLogoHtml(sizeClass = 'w-10 h-10') {
+      if (state.theme.logo_url) {
+        return `<img src="${escapeHtml(state.theme.logo_url)}" alt="Logo" class="${sizeClass} rounded-xl object-cover border border-emerald-200 shadow-sm bg-white flex-shrink-0" />`;
+      }
+      return `<div class="${sizeClass} rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm flex-shrink-0"><i class="fa-solid fa-seedling text-lg"></i></div>`;
+    }
+
+    function applyThemeBackground() {
+      const root = document.getElementById('jtm-app-root');
+      if (!root) return;
+      if (state.theme.bg_image_url) {
+        root.style.backgroundImage = `url('${state.theme.bg_image_url}')`;
+      } else {
+        root.style.backgroundImage = 'linear-gradient(135deg, #ecfdf5 0%, #f8fafc 50%, #e0f2fe 100%)';
+      }
+    }
+
+    // =========================================================================
+    // SINKRONISASI DATA (PREVIEW LOKAL / SUPABASE)
+    // =========================================================================
+    async function loadData() {
+      if (IS_PREVIEW) {
+        state.theme = { ...previewStore.tema };
+        state.kiosList = [...previewStore.kios];
+        state.produkList = [...previewStore.produk];
+        state.utangList = [...previewStore.utang];
+        applyThemeBackground();
+        return;
+      }
+      if (!supabase) return;
+
+      const { data: temaData } = await supabase.from('pengaturan_tema').select('*').eq('id', 1).maybeSingle();
+      if (temaData) {
+        state.theme = {
+          nama_aplikasi: temaData.nama_aplikasi || 'Jagat Tani Manunggal',
+          bg_image_url: temaData.bg_image_url || '',
+          logo_url: temaData.logo_url || ''
+        };
+      }
+      applyThemeBackground();
+
+      if (!state.user) return;
+
+      const { data: kiosData } = await supabase.from('kios').select('*').order('created_at', { ascending: false });
+      state.kiosList = kiosData || [];
+
+      let prodQuery = supabase.from('produk').select('*').order('updated_at', { ascending: false });
+      if (state.user.role === 'kios') {
+        prodQuery = prodQuery.eq('kios_id', state.user.id);
+      }
+      const { data: prodData } = await prodQuery;
+      state.produkList = prodData || [];
+
+      let utangQuery = supabase.from('utang').select('*').order('tanggal', { ascending: false });
+      if (state.user.role === 'kios') {
+        utangQuery = utangQuery.eq('kios_id', state.user.id);
+      }
+      const { data: utangData } = await utangQuery;
+      state.utangList = utangData || [];
+    }
+
+    async function handleManualUpdate(btn) {
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat...`;
+      try {
+        await loadData();
+        render();
+        showToast('Data berhasil diperbarui!');
+      } catch (err) {
+        showToast('Gagal memperbarui: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+      }
+    }
+
+    // =========================================================================
+    // HALAMAN LOGIN (HYBRID: KIOS VIA TABEL & ADMIN VIA SUPABASE AUTH)
+    // =========================================================================
+    function renderLoginView() {
+      const previewQuick = IS_PREVIEW ? `
+        <div class="mt-5 pt-4 border-t border-slate-200/80">
+          <p class="text-[11px] font-bold text-amber-700 text-center mb-2.5"><i class="fa-solid fa-flask mr-1"></i> Mode Preview Aktif — Uji Coba Cepat:</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-quick-admin" type="button" class="py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-900 transition">Masuk Admin</button>
+            <button id="btn-quick-kios" type="button" class="py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition">Masuk Kios 1</button>
+          </div>
+        </div>
+      ` : '';
+
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4">
+          <div class="glass-card rounded-3xl p-6 sm:p-8 w-full max-w-md fade-in">
+            <div class="flex flex-col items-center text-center mb-6">
+              ${getLogoHtml('w-16 h-16 mb-3')}
+              <h1 class="text-2xl font-extrabold text-slate-800">${escapeHtml(state.theme.nama_aplikasi)}</h1>
+              <p class="text-xs text-slate-500 mt-1">Sistem Pencatat Produk Kios & Gudang</p>
+            </div>
+
+            <div class="flex p-1 bg-slate-100 rounded-xl mb-5">
+              <button id="tab-login-kios" type="button" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-emerald-800 shadow-sm">Login Kios / Gudang</button>
+              <button id="tab-login-admin" type="button" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-500">Login Admin</button>
+            </div>
+
+            <form id="form-login-kios" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Username Kios</label>
+                <input type="text" name="username" required placeholder="Contoh: kios1" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                <input type="password" name="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-emerald-600" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 shadow-sm transition">Masuk Kios</button>
+            </form>
+
+            <form id="form-login-admin" class="space-y-3.5 hidden">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Email Admin</label>
+                <input type="email" name="email" required placeholder="admin@email.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                <input type="password" name="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-emerald-600" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-900 shadow-sm transition">Masuk Admin</button>
+            </form>
+
+            ${previewQuick}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MENU 1: RINGKASAN DASHBOARD (ADMIN)
+    // =========================================================================
+    function renderAdminDashboard() {
+      const totalStok = state.produkList.reduce((acc, p) => acc + (Number(p.stok) || 0), 0);
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-800">Ringkasan Dashboard</h1>
+            <p class="text-sm text-slate-500">Pantau jaringan gudang, kios, dan stok produk secara real-time.</p>
+          </div>
+          <button id="btn-update-dashboard" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 shadow-sm transition self-start sm:self-auto">
+            <i class="fa-solid fa-rotate mr-1.5"></i> Update Data
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl"><i class="fa-solid fa-store"></i></div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Total Kios / Gudang</p>
+              <p class="text-2xl font-extrabold text-slate-800">${state.kiosList.length}</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Jenis Produk Tercatat</p>
+              <p class="text-2xl font-extrabold text-slate-800">${state.produkList.length}</p>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl"><i class="fa-solid fa-cubes"></i></div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Total Akumulasi Stok</p>
+              <p class="text-2xl font-extrabold text-slate-800">${totalStok}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MENU 2: KELOLA KIOS / GUDANG (ADMIN)
+    // =========================================================================
+    function renderKiosView() {
+      const rows = state.kiosList.length === 0
+        ? `<tr><td colspan="5" class="py-10 text-center text-sm text-slate-500">Belum ada data kios / gudang.</td></tr>`
+        : state.kiosList.map(k => `
+          <tr class="border-b border-slate-200/60 hover:bg-white/50">
+            <td class="py-3.5 px-4 text-xs font-bold text-emerald-700 whitespace-nowrap">${escapeHtml(k.kode_kios)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <p class="text-sm font-bold text-slate-800">${escapeHtml(k.nama_kios)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(k.alamat || '-')}</p>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(k.username)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(k.no_hp || '-')}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button data-edit-kios="${k.id}" class="p-2 rounded-lg text-sky-600 hover:bg-sky-50" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button data-del-kios="${k.id}" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-800">Kelola Kios / Gudang</h1>
+            <p class="text-sm text-slate-500">Tambahkan daftar kios beserta kredensial login masing-masing.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-update-kios" class="px-3.5 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 shadow-sm transition">
+              <i class="fa-solid fa-rotate mr-1"></i> Update
+            </button>
+            <button id="btn-add-kios" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 shadow-sm">
+              <i class="fa-solid fa-plus mr-1.5"></i> Tambah Kios
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[650px] text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100/70 border-b border-slate-200/80 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+                  <th class="py-3 px-4 whitespace-nowrap">Kode</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Nama Kios / Gudang</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Username</th>
+                  <th class="py-3 px-4 whitespace-nowrap">No. HP</th>
+                  <th class="py-3 px-4 text-right whitespace-nowrap">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openKiosFormModal(kios = null) {
+      const isEdit = Boolean(kios);
+      openModal(isEdit ? 'Edit Kios / Gudang' : 'Tambah Kios Baru', `
+        <form id="form-kios-modal" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Kios</label>
+              <input type="text" name="kode_kios" required value="${escapeHtml(kios?.kode_kios || '')}" placeholder="KIOS-01" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">No. HP</label>
+              <input type="text" name="no_hp" value="${escapeHtml(kios?.no_hp || '')}" placeholder="0812..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kios / Gudang</label>
+            <input type="text" name="nama_kios" required value="${escapeHtml(kios?.nama_kios || '')}" placeholder="Kios Tani Makmur" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat</label>
+            <input type="text" name="alamat" value="${escapeHtml(kios?.alamat || '')}" placeholder="Jl. Raya..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Username Login</label>
+              <input type="text" name="username" required value="${escapeHtml(kios?.username || '')}" placeholder="kios1" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Password Login</label>
+              <input type="text" name="password" required value="${escapeHtml(kios?.password || '')}" placeholder="Minimal 3 karakter" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" id="btn-cancel-kios" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Simpan Kios</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('btn-cancel-kios').onclick = closeModal;
+      document.getElementById('form-kios-modal').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = {
+          kode_kios: fd.get('kode_kios').trim(),
+          nama_kios: fd.get('nama_kios').trim(),
+          alamat: fd.get('alamat').trim(),
+          no_hp: fd.get('no_hp').trim(),
+          username: fd.get('username').trim(),
+          password: fd.get('password').trim(),
+          status: 'aktif'
+        };
+        try {
+          if (IS_PREVIEW) {
+            if (isEdit) {
+              const idx = previewStore.kios.findIndex(x => x.id === kios.id);
+              if (idx !== -1) previewStore.kios[idx] = { ...previewStore.kios[idx], ...payload };
+            } else {
+              previewStore.kios.unshift({ id: 'k' + Date.now(), ...payload });
+            }
+          } else if (isEdit) {
+            const { error } = await supabase.from('kios').update(payload).eq('id', kios.id);
+            if (error) throw error;
+          } else {
+            const { error } = await supabase.from('kios').insert([payload]);
+            if (error) throw error;
+          }
+          closeModal();
+          await loadData();
+          render();
+          showToast(isEdit ? 'Data kios diperbarui.' : 'Kios baru ditambahkan.');
+        } catch (err) {
+          showToast('Gagal menyimpan kios: ' + err.message, 'error');
+        }
+      };
+    }
+
+    // =========================================================================
+    // MENU 3: DAFTAR PRODUK (ADMIN & KIOS)
+    // =========================================================================
+    function renderProdukView() {
+      const isAdmin = state.user?.role === 'admin';
+      let filtered = [...state.produkList];
+      if (isAdmin && state.filterKiosId !== 'all') {
+        filtered = filtered.filter(p => p.kios_id === state.filterKiosId);
+      }
+      if (state.searchQuery.trim() !== '') {
+        const q = state.searchQuery.toLowerCase();
+        filtered = filtered.filter(p =>
+          (p.nama_produk || '').toLowerCase().includes(q) ||
+          (p.kategori || '').toLowerCase().includes(q)
+        );
+      }
+
+      const rows = filtered.length === 0
+        ? `<tr><td colspan="${isAdmin ? 7 : 6}" class="py-10 text-center text-sm text-slate-500">Belum ada data produk.</td></tr>`
+        : filtered.map(p => {
+            const kios = state.kiosList.find(k => k.id === p.kios_id);
+            return `
+              <tr class="border-b border-slate-200/60 hover:bg-white/50">
+                <td class="py-3 px-4 whitespace-nowrap">
+                  <div class="flex items-center gap-3">
+                    ${p.gambar_url
+                      ? `<img src="${escapeHtml(p.gambar_url)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 flex-shrink-0" />`
+                      : `<div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-box"></i></div>`}
+                    <div>
+                      <p class="text-sm font-bold text-slate-800">${escapeHtml(p.nama_produk)}</p>
+                      <p class="text-[11px] text-slate-500">${escapeHtml(p.keterangan || '-')}</p>
+                    </div>
+                  </div>
+                </td>
+                ${isAdmin ? `<td class="py-3 px-4 text-xs font-semibold text-emerald-700 whitespace-nowrap">${escapeHtml(kios?.nama_kios || '-')}</td>` : ''}
+                <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(p.kategori || '-')}</td>
+                <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(p.berat || '-')}</td>
+                <td class="py-3 px-4 text-sm font-bold text-slate-800 whitespace-nowrap">${p.stok} <span class="text-xs font-normal text-slate-500">${escapeHtml(p.satuan || 'pcs')}</span></td>
+                <td class="py-3 px-4 text-sm font-extrabold text-emerald-700 whitespace-nowrap">${formatRupiah(p.harga)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap">
+                  <button data-edit-prod="${p.id}" class="p-2 rounded-lg text-sky-600 hover:bg-sky-50" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
+                  <button data-del-prod="${p.id}" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-800">${isAdmin ? 'Semua Produk' : 'Daftar Produk Saya'}</h1>
+            <p class="text-sm text-slate-500">${isAdmin ? 'Pantau seluruh produk dari semua kios/gudang.' : 'Kelola stok produk khusus untuk ' + escapeHtml(state.user.nama) + '.'}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-update-produk" class="px-3.5 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 shadow-sm transition">
+              <i class="fa-solid fa-rotate mr-1"></i> Update
+            </button>
+            <button id="btn-add-produk" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 shadow-sm">
+              <i class="fa-solid fa-plus mr-1.5"></i> Tambah Produk
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 mb-4">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="input-search-produk" type="text" value="${escapeHtml(state.searchQuery)}" placeholder="Cari nama produk atau kategori..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+          </div>
+          ${isAdmin ? `
+            <select id="filter-kios-select" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-600">
+              <option value="all">Semua Kios / Gudang</option>
+              ${state.kiosList.map(k => `<option value="${k.id}" ${state.filterKiosId === k.id ? 'selected' : ''}>${escapeHtml(k.nama_kios)}</option>`).join('')}
+            </select>
+          ` : ''}
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[780px] text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100/70 border-b border-slate-200/80 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+                  <th class="py-3 px-4 whitespace-nowrap">Produk</th>
+                  ${isAdmin ? `<th class="py-3 px-4 whitespace-nowrap">Kios / Gudang</th>` : ''}
+                  <th class="py-3 px-4 whitespace-nowrap">Kategori</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Berat / Pcs</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Stok</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Harga</th>
+                  <th class="py-3 px-4 text-right whitespace-nowrap">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MENU 4: PENCATAT UTANG (ADMIN) - DIKELOMPOKKAN PER NO. RESI
+    // =========================================================================
+    function groupUtangByResi(list) {
+      const map = new Map();
+      list.forEach(u => {
+        const prod = state.produkList.find(p => p.id === u.produk_id);
+        const kiosId = u.kios_id || prod?.kios_id || '';
+        const key = `${u.no_resi}||${kiosId}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            key,
+            no_resi: u.no_resi,
+            kios_id: kiosId,
+            tanggal: u.tanggal,
+            items: [],
+            total_jumlah: 0,
+            total_uang: 0,
+            status: 'lunas'
+          });
+        }
+        const g = map.get(key);
+        g.items.push(u);
+        g.total_jumlah += Number(u.jumlah) || 0;
+        g.total_uang += Number(u.total_uang) || 0;
+        if (u.status !== 'lunas') g.status = 'belum_lunas';
+        if (u.tanggal && u.tanggal > g.tanggal) g.tanggal = u.tanggal;
+      });
+      return Array.from(map.values());
+    }
+
+    function renderUtangView() {
+      let filtered = [...state.utangList];
+      if (state.filterUtangKiosId !== 'all') {
+        filtered = filtered.filter(u => {
+          const prod = state.produkList.find(p => p.id === u.produk_id);
+          const kiosId = u.kios_id || prod?.kios_id || '';
+          return kiosId === state.filterUtangKiosId;
+        });
+      }
+
+      const grouped = groupUtangByResi(filtered);
+      const totalBelumLunas = filtered
+        .filter(u => u.status !== 'lunas')
+        .reduce((acc, u) => acc + (Number(u.total_uang) || 0), 0);
+
+      const rows = grouped.length === 0
+        ? `<tr><td colspan="8" class="py-10 text-center text-sm text-slate-500">Belum ada catatan utang.</td></tr>`
+        : grouped.map(g => {
+            const kios = state.kiosList.find(k => k.id === g.kios_id);
+            const isLunas = g.status === 'lunas';
+            const badgeHtml = isLunas
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-check"></i> Lunas</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700"><i class="fa-solid fa-clock"></i> Belum Lunas</span>`;
+
+            const itemsHtml = g.items.map(it => `
+              <div class="py-1 first:pt-0 last:pb-0 border-b border-slate-100 last:border-0">
+                <p class="text-sm font-semibold text-slate-800">${escapeHtml(it.nama_produk)} <span class="text-xs font-bold text-slate-500">x${it.jumlah}</span></p>
+                <p class="text-[11px] text-slate-500">${formatRupiah(it.harga_satuan)} / pcs • <span class="font-semibold text-slate-700">${formatRupiah(it.total_uang)}</span></p>
+              </div>
+            `).join('');
+
+            return `
+              <tr class="border-b border-slate-200/60 hover:bg-white/50 align-top">
+                <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(g.tanggal)}</td>
+                <td class="py-3.5 px-4 text-xs font-bold text-slate-800 whitespace-nowrap">
+                  ${escapeHtml(g.no_resi)}
+                  ${g.items.length > 1 ? `<span class="block text-[10px] font-semibold text-emerald-700 mt-0.5">${g.items.length} produk</span>` : ''}
+                </td>
+                <td class="py-3.5 px-4 text-xs font-semibold text-emerald-700 whitespace-nowrap">${escapeHtml(kios?.nama_kios || '-')}</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">${itemsHtml}</td>
+                <td class="py-3.5 px-4 text-sm font-bold text-slate-800 whitespace-nowrap">${g.total_jumlah}</td>
+                <td class="py-3.5 px-4 text-sm font-extrabold text-emerald-700 whitespace-nowrap">${formatRupiah(g.total_uang)}</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">${badgeHtml}</td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  <button data-lunas-resi="${escapeHtml(g.key)}" class="p-2 rounded-lg ${isLunas ? 'text-amber-600 hover:bg-amber-50' : 'text-emerald-600 hover:bg-emerald-50'}" title="${isLunas ? 'Batalkan Lunas' : 'Tandai Lunas'}">
+                    <i class="fa-solid ${isLunas ? 'fa-rotate-left' : 'fa-circle-check'}"></i>
+                  </button>
+                  <button data-edit-resi="${escapeHtml(g.key)}" class="p-2 rounded-lg text-sky-600 hover:bg-sky-50" title="Edit Nota"><i class="fa-solid fa-pen-to-square"></i></button>
+                  <button data-del-resi="${escapeHtml(g.key)}" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus Nota"><i class="fa-solid fa-trash"></i></button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-800">Pencatat Utang</h1>
+            <p class="text-sm text-slate-500">Catat, edit, hapus, dan lunasi tagihan berdasarkan nota (No. Resi).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-update-utang" class="px-3.5 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 shadow-sm transition">
+              <i class="fa-solid fa-rotate mr-1"></i> Update
+            </button>
+            <button id="btn-add-utang" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 shadow-sm">
+              <i class="fa-solid fa-plus mr-1.5"></i> Catat Utang
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
+          <div class="glass-card rounded-2xl p-4 flex-1 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Total Utang Belum Lunas</p>
+              <p class="text-xl font-extrabold text-slate-800">${formatRupiah(totalBelumLunas)}</p>
+            </div>
+          </div>
+          <select id="filter-utang-kios-select" class="px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-600 sm:self-stretch">
+            <option value="all">Semua Kios / Gudang</option>
+            ${state.kiosList.map(k => `<option value="${k.id}" ${state.filterUtangKiosId === k.id ? 'selected' : ''}>${escapeHtml(k.nama_kios)}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[900px] text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100/70 border-b border-slate-200/80 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+                  <th class="py-3 px-4 whitespace-nowrap">Tanggal</th>
+                  <th class="py-3 px-4 whitespace-nowrap">No. Resi</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Kios / Gudang</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Produk + Harga</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Jumlah</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Total Uang</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Status</th>
+                  <th class="py-3 px-4 text-right whitespace-nowrap">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openProdukFormModal(prod = null) {
+      const isEdit = Boolean(prod);
+      const isAdmin = state.user?.role === 'admin';
+      let selectedImage = prod?.gambar_url || '';
+
+      openModal(isEdit ? 'Edit Produk' : 'Tambah Produk Baru', `
+        <form id="form-prod-modal" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Foto Produk (Opsional)</label>
+            <div class="flex items-center gap-3">
+              <div id="prod-img-preview" class="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0">
+                ${selectedImage ? `<img src="${escapeHtml(selectedImage)}" class="w-full h-full object-cover" />` : `<i class="fa-solid fa-image text-slate-400 text-xl"></i>`}
+              </div>
+              <div class="flex-1">
+                <input type="file" id="prod-img-input" accept="image/*" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+                <p class="text-[11px] text-slate-400 mt-1">Format JPG/PNG/WebP. Otomatis dikompres agar ringan.</p>
+              </div>
+            </div>
+          </div>
+          ${isAdmin ? `
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kios / Gudang</label>
+              <select name="kios_id" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-emerald-600">
+                <option value="">-- Pilih Kios --</option>
+                ${state.kiosList.map(k => `<option value="${k.id}" ${prod?.kios_id === k.id ? 'selected' : ''}>${escapeHtml(k.nama_kios)}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Produk</label>
+            <input type="text" name="nama_produk" required value="${escapeHtml(prod?.nama_produk || '')}" placeholder="Contoh: Pupuk Urea 50kg" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+              <input type="text" name="kategori" value="${escapeHtml(prod?.kategori || '')}" placeholder="Pupuk / Benih / Obat" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Satuan</label>
+              <input type="text" name="satuan" value="${escapeHtml(prod?.satuan || 'pcs')}" placeholder="pcs / sak / botol" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Berat / Pcs</label>
+              <input type="text" name="berat" value="${escapeHtml(prod?.berat || '')}" placeholder="500 gr / 50 kg" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Stok</label>
+              <input type="number" name="stok" min="0" required value="${prod?.stok ?? 0}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Harga (Rp)</label>
+              <input type="number" name="harga" min="0" required value="${prod?.harga ?? 0}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+            <textarea name="keterangan" rows="2" placeholder="Catatan tambahan produk" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600">${escapeHtml(prod?.keterangan || '')}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" id="btn-cancel-prod" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Simpan Produk</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('prod-img-input').onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          selectedImage = await compressImage(file, 640, 0.7);
+          document.getElementById('prod-img-preview').innerHTML = `<img src="${selectedImage}" class="w-full h-full object-cover" />`;
+        } catch {
+          showToast('Gagal memproses gambar.', 'error');
+        }
+      };
+
+      document.getElementById('btn-cancel-prod').onclick = closeModal;
+      document.getElementById('form-prod-modal').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const payload = {
+          kios_id: isAdmin ? fd.get('kios_id') : state.user.id,
+          nama_produk: fd.get('nama_produk').trim(),
+          kategori: fd.get('kategori').trim(),
+          berat: fd.get('berat').trim(),
+          satuan: fd.get('satuan').trim() || 'pcs',
+          stok: Number(fd.get('stok')) || 0,
+          harga: Number(fd.get('harga')) || 0,
+          keterangan: fd.get('keterangan').trim(),
+          gambar_url: selectedImage,
+          updated_at: new Date().toISOString()
+        };
+        try {
+          if (IS_PREVIEW) {
+            if (isEdit) {
+              const idx = previewStore.produk.findIndex(x => x.id === prod.id);
+              if (idx !== -1) previewStore.produk[idx] = { ...previewStore.produk[idx], ...payload };
+            } else {
+              previewStore.produk.unshift({ id: 'p' + Date.now(), ...payload });
+            }
+          } else if (isEdit) {
+            const { error } = await supabase.from('produk').update(payload).eq('id', prod.id);
+            if (error) throw error;
+          } else {
+            const { error } = await supabase.from('produk').insert([payload]);
+            if (error) throw error;
+          }
+          closeModal();
+          await loadData();
+          render();
+          showToast(isEdit ? 'Produk diperbarui.' : 'Produk berhasil ditambahkan.');
+        } catch (err) {
+          showToast('Gagal menyimpan produk: ' + err.message, 'error');
+        }
+      };
+    }
+
+    function openUtangFormModal(utang = null) {
+      const isEdit = Boolean(utang);
+      const defaultKiosId = utang?.kios_id || (state.filterUtangKiosId !== 'all' ? state.filterUtangKiosId : (state.kiosList[0]?.id || ''));
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const getProdukOptionsHtml = (kiosId, selectedProdId = '') => {
+        const list = kiosId ? state.produkList.filter(p => p.kios_id === kiosId) : state.produkList;
+        if (list.length === 0) {
+          return `<option value="">-- Belum ada produk di kios ini --</option>`;
+        }
+        return `<option value="">-- Pilih Produk --</option>` + list.map(p =>
+          `<option value="${p.id}" data-nama="${escapeHtml(p.nama_produk)}" data-harga="${p.harga}" ${selectedProdId === p.id ? 'selected' : ''}>${escapeHtml(p.nama_produk)} (${formatRupiah(p.harga)})</option>`
+        ).join('');
+      };
+
+      const renderItemRow = (kiosId, prodId = '', qty = 1) => `
+        <div class="utang-item-row p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+          <div class="flex items-start gap-2">
+            <select class="utang-row-produk flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white outline-none focus:border-emerald-600" required>
+              ${getProdukOptionsHtml(kiosId, prodId)}
+            </select>
+            ${!isEdit ? `
+              <button type="button" class="btn-remove-utang-row p-2 rounded-xl text-rose-500 hover:bg-rose-100 transition flex-shrink-0" title="Hapus Baris">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Jumlah</label>
+              <input type="number" min="1" required value="${qty}" class="utang-row-jumlah w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Subtotal</label>
+              <input type="text" readonly value="Rp 0" class="utang-row-subtotal w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm font-bold text-emerald-700 outline-none" />
+            </div>
+          </div>
+        </div>
+      `;
+
+      openModal(isEdit ? 'Edit Catatan Utang' : 'Catat Utang Baru', `
+        <form id="form-utang-modal" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+              <input type="date" name="tanggal" required value="${escapeHtml(utang?.tanggal || todayStr)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">No. Resi</label>
+              <input type="text" name="no_resi" required value="${escapeHtml(utang?.no_resi || '')}" placeholder="Contoh: RESI-001" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kios / Gudang</label>
+            <select id="utang-kios-select" name="kios_id" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-emerald-600">
+              <option value="">-- Pilih Kios / Gudang --</option>
+              ${state.kiosList.map(k => `<option value="${k.id}" ${defaultKiosId === k.id ? 'selected' : ''}>${escapeHtml(k.nama_kios)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-semibold text-slate-700">Daftar Produk (Harga otomatis)</label>
+              ${!isEdit ? `
+                <button type="button" id="btn-add-utang-row" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition">
+                  <i class="fa-solid fa-plus mr-1"></i> Tambah Produk
+                </button>
+              ` : ''}
+            </div>
+            <div id="utang-items-container" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+              ${renderItemRow(defaultKiosId, utang?.produk_id || '', utang?.jumlah ?? 1)}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+              <select name="status" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:border-emerald-600">
+                <option value="belum_lunas" ${utang?.status !== 'lunas' ? 'selected' : ''}>Belum Lunas</option>
+                <option value="lunas" ${utang?.status === 'lunas' ? 'selected' : ''}>Lunas</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Total Uang (Otomatis)</label>
+              <input id="utang-total-preview" type="text" readonly value="${formatRupiah(utang?.total_uang || 0)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-emerald-50 text-sm font-extrabold text-emerald-800 outline-none" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3">
+            <button type="button" id="btn-cancel-utang" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Simpan Utang</button>
+          </div>
+        </form>
+      `);
+
+      const kiosSelect = document.getElementById('utang-kios-select');
+      const itemsContainer = document.getElementById('utang-items-container');
+      const totalPreview = document.getElementById('utang-total-preview');
+      const btnAddRow = document.getElementById('btn-add-utang-row');
+
+      const updateTotal = () => {
+        let grandTotal = 0;
+        itemsContainer.querySelectorAll('.utang-item-row').forEach(row => {
+          const prodSelect = row.querySelector('.utang-row-produk');
+          const qtyInput = row.querySelector('.utang-row-jumlah');
+          const subtotalEl = row.querySelector('.utang-row-subtotal');
+          const opt = prodSelect.options[prodSelect.selectedIndex];
+          const harga = Number(opt?.getAttribute('data-harga')) || 0;
+          const qty = Number(qtyInput.value) || 0;
+          const subtotal = harga * qty;
+          subtotalEl.value = formatRupiah(subtotal);
+          grandTotal += subtotal;
+        });
+        totalPreview.value = formatRupiah(grandTotal);
+      };
+
+      const bindRowEvents = (row) => {
+        const prodSelect = row.querySelector('.utang-row-produk');
+        const qtyInput = row.querySelector('.utang-row-jumlah');
+        const btnRemove = row.querySelector('.btn-remove-utang-row');
+        if (prodSelect) prodSelect.onchange = updateTotal;
+        if (qtyInput) qtyInput.oninput = updateTotal;
+        if (btnRemove) {
+          btnRemove.onclick = () => {
+            if (itemsContainer.querySelectorAll('.utang-item-row').length > 1) {
+              row.remove();
+              updateTotal();
+            } else {
+              showToast('Minimal harus ada 1 produk.', 'info');
+            }
+          };
+        }
+      };
+
+      itemsContainer.querySelectorAll('.utang-item-row').forEach(bindRowEvents);
+
+      if (btnAddRow) {
+        btnAddRow.onclick = () => {
+          const wrapper = document.createElement('div');
+          wrapper.innerHTML = renderItemRow(kiosSelect.value);
+          const newRow = wrapper.firstElementChild;
+          itemsContainer.appendChild(newRow);
+          bindRowEvents(newRow);
+          updateTotal();
+        };
+      }
+
+      kiosSelect.onchange = () => {
+        const optionsHtml = getProdukOptionsHtml(kiosSelect.value);
+        itemsContainer.querySelectorAll('.utang-row-produk').forEach(sel => {
+          sel.innerHTML = optionsHtml;
+        });
+        updateTotal();
+      };
+
+      updateTotal();
+
+      document.getElementById('btn-cancel-utang').onclick = closeModal;
+      document.getElementById('form-utang-modal').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const rows = Array.from(itemsContainer.querySelectorAll('.utang-item-row'));
+        const payloads = [];
+
+        for (const row of rows) {
+          const prodSelect = row.querySelector('.utang-row-produk');
+          const qtyInput = row.querySelector('.utang-row-jumlah');
+          const opt = prodSelect.options[prodSelect.selectedIndex];
+          const produkId = prodSelect.value;
+          if (!produkId) {
+            showToast('Pastikan semua baris produk sudah dipilih.', 'error');
+            return;
+          }
+          const namaProduk = opt?.getAttribute('data-nama') || '';
+          const hargaSatuan = Number(opt?.getAttribute('data-harga')) || 0;
+          const jumlah = Number(qtyInput.value) || 1;
+          payloads.push({
+            kios_id: fd.get('kios_id') || null,
+            tanggal: fd.get('tanggal'),
+            no_resi: fd.get('no_resi').trim(),
+            produk_id: produkId,
+            nama_produk: namaProduk,
+            harga_satuan: hargaSatuan,
+            jumlah,
+            total_uang: hargaSatuan * jumlah,
+            status: fd.get('status') || 'belum_lunas'
+          });
+        }
+
+        try {
+          if (IS_PREVIEW) {
+            if (isEdit) {
+              const idx = previewStore.utang.findIndex(x => x.id === utang.id);
+              if (idx !== -1) previewStore.utang[idx] = { ...previewStore.utang[idx], ...payloads[0] };
+            } else {
+              const now = Date.now();
+              payloads.forEach((p, i) => {
+                previewStore.utang.unshift({ id: 'u' + (now + i), ...p });
+              });
+            }
+          } else if (isEdit) {
+            const { error } = await supabase.from('utang').update(payloads[0]).eq('id', utang.id);
+            if (error) throw error;
+          } else {
+            const { error } = await supabase.from('utang').insert(payloads);
+            if (error) throw error;
+          }
+          closeModal();
+          await loadData();
+          render();
+          showToast(isEdit ? 'Catatan utang diperbarui.' : `${payloads.length} produk utang berhasil dicatat.`);
+        } catch (err) {
+          showToast('Gagal menyimpan utang: ' + err.message, 'error');
+        }
+      };
+    }
+
+    // =========================================================================
+    // INFO UTANG ADMIN (KHUSUS PANEL KIOS / GUDANG - READ ONLY)
+    // =========================================================================
+    function renderKiosUtangView() {
+      const list = state.utangList.filter(u => u.kios_id === state.user.id);
+      const grouped = groupUtangByResi(list);
+      const totalBelumLunas = list
+        .filter(u => u.status !== 'lunas')
+        .reduce((acc, u) => acc + (Number(u.total_uang) || 0), 0);
+
+      const rows = grouped.length === 0
+        ? `<tr><td colspan="6" class="py-10 text-center text-sm text-slate-500">Belum ada catatan utang admin untuk kios ini.</td></tr>`
+        : grouped.map(g => {
+            const isLunas = g.status === 'lunas';
+            const badgeHtml = isLunas
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-check"></i> Lunas</span>`
+              : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700"><i class="fa-solid fa-clock"></i> Belum Lunas</span>`;
+
+            const itemsHtml = g.items.map(it => `
+              <div class="py-0.5 first:pt-0 last:pb-0">
+                <p class="text-sm font-semibold text-slate-800">${escapeHtml(it.nama_produk)} <span class="text-xs font-bold text-slate-500">x${it.jumlah}</span></p>
+              </div>
+            `).join('');
+
+            return `
+              <tr class="border-b border-slate-200/60 hover:bg-white/50 align-top">
+                <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(g.tanggal)}</td>
+                <td class="py-3.5 px-4 text-xs font-bold text-slate-800 whitespace-nowrap">${escapeHtml(g.no_resi)}</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">${itemsHtml}</td>
+                <td class="py-3.5 px-4 text-sm font-bold text-slate-800 whitespace-nowrap">${g.total_jumlah}</td>
+                <td class="py-3.5 px-4 text-sm font-extrabold text-emerald-700 whitespace-nowrap">${formatRupiah(g.total_uang)}</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">${badgeHtml}</td>
+              </tr>
+            `;
+          }).join('');
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-800">Info Utang Jagat Tani Manunggal</h1>
+            <p class="text-sm text-slate-500">Rincian tagihan dan status pembayaran admin untuk ${escapeHtml(state.user.nama)}.</p>
+          </div>
+          <button id="btn-update-utang" class="px-3.5 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-semibold hover:bg-sky-700 shadow-sm transition self-start sm:self-auto">
+            <i class="fa-solid fa-rotate mr-1"></i> Update
+          </button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 mb-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <div>
+            <p class="text-xs font-semibold text-slate-500">Total Utang Admin Belum Lunas</p>
+            <p class="text-xl font-extrabold text-slate-800">${formatRupiah(totalBelumLunas)}</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[680px] text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100/70 border-b border-slate-200/80 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+                  <th class="py-3 px-4 whitespace-nowrap">Tanggal</th>
+                  <th class="py-3 px-4 whitespace-nowrap">No. Resi</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Produk</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Jumlah</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Total Uang</th>
+                  <th class="py-3 px-4 whitespace-nowrap">Status</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MENU 5: TEMA TAMPILAN WEB & LOGO (ADMIN)
+    // =========================================================================
+    function renderTemaView() {
+      return `
+        <div class="mb-6">
+          <h1 class="text-2xl font-extrabold text-slate-800">Tema Tampilan Web</h1>
+          <p class="text-sm text-slate-500">Ubah nama aplikasi, logo, serta gambar latar belakang untuk halaman login dan dashboard.</p>
+        </div>
+
+        <form id="form-tema" class="glass-card rounded-2xl p-5 sm:p-6 space-y-5 max-w-2xl">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Aplikasi</label>
+            <input id="tema-nama-input" type="text" required value="${escapeHtml(state.theme.nama_aplikasi)}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold outline-none focus:border-emerald-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Logo Aplikasi</label>
+            <div class="flex items-center gap-4">
+              <div id="tema-logo-preview" class="flex-shrink-0">
+                ${getLogoHtml('w-16 h-16')}
+              </div>
+              <div class="flex-1">
+                <input id="tema-logo-input" type="file" accept="image/*" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+                <p class="text-[11px] text-slate-400 mt-1">Format JPG/PNG/WebP. Otomatis dikompres agar ringan.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pratinjau Background Saat Ini</label>
+            <div id="tema-bg-preview" class="w-full h-40 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden mb-3">
+              ${state.theme.bg_image_url
+                ? `<img src="${escapeHtml(state.theme.bg_image_url)}" alt="Background" class="w-full h-full object-cover" />`
+                : `<div class="text-center text-slate-400"><i class="fa-solid fa-image text-2xl mb-1"></i><p class="text-xs font-medium">Menggunakan Tema Bawaan (Gradien Hijau Lembut)</p></div>`}
+            </div>
+            <input id="tema-bg-input" type="file" accept="image/*" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 shadow-sm transition">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Tema
+            </button>
+            <button id="btn-reset-tema" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">
+              Reset ke Bawaan
+            </button>
+          </div>
+        </form>
+      `;
+    }
+
+    // =========================================================================
+    // MAIN RENDERER & LAYOUT
+    // =========================================================================
+    function render() {
+      const overlay = document.getElementById('jtm-overlay');
+      if (!overlay) return;
+
+      if (!state.user) {
+        overlay.innerHTML = renderLoginView();
+        attachLoginEvents();
+        return;
+      }
+
+      const isAdmin = state.user.role === 'admin';
+      const navItems = isAdmin
+        ? [
+            { id: 'dashboard', label: 'Ringkasan', icon: 'fa-chart-pie' },
+            { id: 'kios', label: 'Kelola Kios', icon: 'fa-store' },
+            { id: 'produk', label: 'Semua Produk', icon: 'fa-boxes-stacked' },
+            { id: 'utang', label: 'Catat Utang', icon: 'fa-file-invoice-dollar' },
+            { id: 'tema', label: 'Tema Web', icon: 'fa-image' }
+          ]
+        : [
+            { id: 'produk', label: 'Daftar Produk', icon: 'fa-boxes-stacked' },
+            { id: 'utang_kios', label: 'Info Utang Jagat Tani Manunggal', icon: 'fa-file-invoice-dollar', centerLabel: true }
+          ];
+
+      let contentHtml = '';
+      if (state.activeTab === 'dashboard' && isAdmin) contentHtml = renderAdminDashboard();
+      else if (state.activeTab === 'kios' && isAdmin) contentHtml = renderKiosView();
+      else if (state.activeTab === 'utang' && isAdmin) contentHtml = renderUtangView();
+      else if (state.activeTab === 'utang_kios' && !isAdmin) contentHtml = renderKiosUtangView();
+      else if (state.activeTab === 'tema' && isAdmin) contentHtml = renderTemaView();
+      else contentHtml = renderProdukView();
+
+      const previewBanner = IS_PREVIEW ? `
+        <div class="mb-4 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-flask"></i> Mode Preview Aktif — Perubahan hanya tersimpan sementara di browser.
+        </div>
+      ` : '';
+
+      overlay.innerHTML = `
+        <!-- SIDEBAR DESKTOP -->
+        <aside class="jtm-sidebar glass-sidebar flex-col justify-between p-4">
+          <div>
+            <div class="flex items-center gap-3 px-2 py-2 mb-6">
+              ${getLogoHtml('w-10 h-10')}
+              <div class="overflow-hidden">
+                <h2 class="text-sm font-extrabold text-slate-800 truncate">${escapeHtml(state.theme.nama_aplikasi)}</h2>
+                <p class="text-[11px] font-semibold text-emerald-700">${isAdmin ? 'Panel Admin' : 'Panel Kios'}</p>
+              </div>
+            </div>
+            <nav class="space-y-1">
+              ${navItems.map(item => `
+                <button data-nav-tab="${item.id}" class="w-full flex items-center ${item.centerLabel ? 'justify-center text-center' : ''} gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${state.activeTab === item.id ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-800'}">
+                  <i class="fa-solid ${item.icon} w-5 text-center flex-shrink-0"></i>
+                  <span class="${item.centerLabel ? 'leading-snug text-center' : ''}">${item.label}</span>
+                </button>
+              `).join('')}
+            </nav>
+          </div>
+          <div class="space-y-2">
+            <div class="px-3.5 py-2.5 rounded-xl bg-slate-100/80">
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(state.user.nama)}</p>
+              <p class="text-[11px] text-slate-500 truncate">${escapeHtml(state.user.email || state.user.kode_kios || state.user.username)}</p>
+            </div>
+            <button id="btn-logout-desktop" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-rose-50 text-rose-700 text-sm font-bold hover:bg-rose-100 transition">
+              <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            </button>
+          </div>
+        </aside>
+
+        <!-- HEADER MOBILE -->
+        <header class="md:hidden flex items-center justify-between px-4 py-3 bg-white/95 border-b border-slate-200 sticky top-0 z-30">
+          <div class="flex items-center gap-2.5">
+            ${getLogoHtml('w-9 h-9')}
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-800 leading-tight">${escapeHtml(state.theme.nama_aplikasi)}</h2>
+              <p class="text-[10px] font-semibold text-emerald-700">${isAdmin ? 'Panel Admin' : escapeHtml(state.user.nama)}</p>
+            </div>
+          </div>
+        </header>
+
+        <!-- KONTEN UTAMA -->
+        <main class="jtm-main-content p-4 sm:p-6 lg:p-8 fade-in">
+          ${previewBanner}
+          ${contentHtml}
+        </main>
+
+        <!-- BOTTOM NAVIGATION MOBILE -->
+        <nav class="jtm-bottom-nav glass-bottom-nav items-center justify-around py-2 px-1">
+          ${navItems.map(item => `
+            <button data-nav-tab="${item.id}" class="flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-lg ${state.activeTab === item.id ? 'text-emerald-700' : 'text-slate-500'}">
+              <i class="fa-solid ${item.icon} text-base"></i>
+              <span class="text-[10px] font-bold">${item.label.split(' ')[0]}</span>
+            </button>
+          `).join('')}
+          <button id="btn-logout-mobile" class="flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-lg text-rose-600">
+            <i class="fa-solid fa-right-from-bracket text-base"></i>
+            <span class="text-[10px] font-bold">Keluar</span>
+          </button>
+        </nav>
+      `;
+
+      attachAppEvents();
+    }
+
+    // =========================================================================
+    // EVENT HANDLERS
+    // =========================================================================
+    function attachLoginEvents() {
+      const tabKios = document.getElementById('tab-login-kios');
+      const tabAdmin = document.getElementById('tab-login-admin');
+      const formKios = document.getElementById('form-login-kios');
+      const formAdmin = document.getElementById('form-login-admin');
+
+      if (tabKios && tabAdmin) {
+        tabKios.onclick = () => {
+          formKios.classList.remove('hidden');
+          formAdmin.classList.add('hidden');
+          tabKios.className = 'flex-1 py-2 text-xs font-bold rounded-lg bg-white text-emerald-800 shadow-sm';
+          tabAdmin.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-500';
+        };
+        tabAdmin.onclick = () => {
+          formAdmin.classList.remove('hidden');
+          formKios.classList.add('hidden');
+          tabAdmin.className = 'flex-1 py-2 text-xs font-bold rounded-lg bg-white text-slate-800 shadow-sm';
+          tabKios.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-500';
+        };
+      }
+
+      if (formKios) {
+        formKios.onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const username = fd.get('username').trim();
+          const password = fd.get('password').trim();
+          try {
+            if (IS_PREVIEW) {
+              const found = previewStore.kios.find(k => k.username === username && k.password === password);
+              if (!found) throw new Error('Username atau password salah.');
+              state.user = { role: 'kios', id: found.id, nama: found.nama_kios, username: found.username, kode_kios: found.kode_kios };
+            } else {
+              const { data, error } = await supabase
+                .from('kios')
+                .select('*')
+                .eq('username', username)
+                .eq('password', password)
+                .maybeSingle();
+              if (error) throw error;
+              if (!data) throw new Error('Username atau password kios tidak ditemukan.');
+              state.user = { role: 'kios', id: data.id, nama: data.nama_kios, username: data.username, kode_kios: data.kode_kios };
+              localStorage.setItem('jtm_kios_session', JSON.stringify(state.user));
+            }
+            state.activeTab = 'produk';
+            await loadData();
+            render();
+            showToast('Selamat datang, ' + state.user.nama + '!');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        };
+      }
+
+      if (formAdmin) {
+        formAdmin.onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const email = fd.get('email').trim();
+          const password = fd.get('password').trim();
+          try {
+            if (IS_PREVIEW) {
+              state.user = { role: 'admin', id: 'admin-1', nama: 'Administrator', email };
+            } else {
+              const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+              if (error) throw error;
+              state.user = { role: 'admin', id: data.user.id, nama: 'Administrator', email: data.user.email };
+            }
+            state.activeTab = 'dashboard';
+            await loadData();
+            render();
+            showToast('Berhasil masuk sebagai Admin.');
+          } catch (err) {
+            showToast('Login Admin gagal: ' + err.message, 'error');
+          }
+        };
+      }
+
+      if (IS_PREVIEW) {
+        const btnQuickAdmin = document.getElementById('btn-quick-admin');
+        if (btnQuickAdmin) {
+          btnQuickAdmin.onclick = async () => {
+            state.user = { role: 'admin', id: 'admin-1', nama: 'Administrator', email: 'jagat@tani.id' };
+            state.activeTab = 'dashboard';
+            await loadData();
+            render();
+          };
+        }
+        const btnQuickKios = document.getElementById('btn-quick-kios');
+        if (btnQuickKios) {
+          btnQuickKios.onclick = async () => {
+            const k = previewStore.kios[0];
+            state.user = { role: 'kios', id: k.id, nama: k.nama_kios, username: k.username, kode_kios: k.kode_kios };
+            state.activeTab = 'produk';
+            await loadData();
+            render();
+          };
+        }
+      }
+    }
+
+    function attachAppEvents() {
+      // Navigasi tab (Desktop Sidebar & Mobile Bottom Nav)
+      document.querySelectorAll('[data-nav-tab]').forEach(btn => {
+        btn.onclick = () => {
+          state.activeTab = btn.getAttribute('data-nav-tab');
+          render();
+        };
+      });
+
+      // Logout
+      const handleLogout = async () => {
+        try {
+          if (!IS_PREVIEW && supabase && state.user?.role === 'admin') {
+            await supabase.auth.signOut();
+          }
+          localStorage.removeItem('jtm_kios_session');
+          state.user = null;
+          render();
+          showToast('Anda telah keluar.');
+        } catch (err) {
+          showToast('Gagal keluar: ' + err.message, 'error');
+        }
+      };
+      const btnLogoutDesktop = document.getElementById('btn-logout-desktop');
+      const btnLogoutMobile = document.getElementById('btn-logout-mobile');
+      if (btnLogoutDesktop) btnLogoutDesktop.onclick = handleLogout;
+      if (btnLogoutMobile) btnLogoutMobile.onclick = handleLogout;
+
+      document.querySelectorAll('[data-lunas-resi]').forEach(btn => {
+        btn.onclick = async () => {
+          const key = btn.getAttribute('data-lunas-resi');
+          const g = groupUtangByResi(state.utangList).find(x => x.key === key);
+          if (!g) return;
+          const newStatus = g.status === 'lunas' ? 'belum_lunas' : 'lunas';
+          const ids = g.items.map(it => it.id);
+          try {
+            if (IS_PREVIEW) {
+              previewStore.utang.forEach(x => { if (ids.includes(x.id)) x.status = newStatus; });
+            } else {
+              const { error } = await supabase.from('utang').update({ status: newStatus }).in('id', ids);
+              if (error) throw error;
+            }
+            await loadData();
+            render();
+            showToast(newStatus === 'lunas' ? `Nota ${g.no_resi} ditandai Lunas.` : `Status nota ${g.no_resi} diubah menjadi Belum Lunas.`);
+          } catch (err) {
+            showToast('Gagal memperbarui status: ' + err.message, 'error');
+          }
+        };
+      });
+      document.querySelectorAll('[data-edit-resi]').forEach(btn => {
+        btn.onclick = () => {
+          const key = btn.getAttribute('data-edit-resi');
+          const g = groupUtangByResi(state.utangList).find(x => x.key === key);
+          if (g && g.items.length > 0) openUtangFormModal(g.items[0]);
+        };
+      });
+      document.querySelectorAll('[data-del-resi]').forEach(btn => {
+        btn.onclick = async () => {
+          const key = btn.getAttribute('data-del-resi');
+          const g = groupUtangByResi(state.utangList).find(x => x.key === key);
+          if (!g) return;
+          const ids = g.items.map(it => it.id);
+          try {
+            if (IS_PREVIEW) {
+              previewStore.utang = previewStore.utang.filter(x => !ids.includes(x.id));
+            } else {
+              const { error } = await supabase.from('utang').delete().in('id', ids);
+              if (error) throw error;
+            }
+            await loadData();
+            render();
+            showToast(`Nota ${g.no_resi} beserta seluruh produknya dihapus.`);
+          } catch (err) {
+            showToast('Gagal menghapus: ' + err.message, 'error');
+          }
+        };
+      });
+
+      // Produk events
+      const btnUpdateProduk = document.getElementById('btn-update-produk');
+      if (btnUpdateProduk) btnUpdateProduk.onclick = () => handleManualUpdate(btnUpdateProduk);
+      const btnAddProduk = document.getElementById('btn-add-produk');
+      if (btnAddProduk) btnAddProduk.onclick = () => openProdukFormModal();
+      const inputSearch = document.getElementById('input-search-produk');
+      if (inputSearch) {
+        inputSearch.oninput = (e) => {
+          state.searchQuery = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const el = document.getElementById('input-search-produk');
+          if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+        };
+      }
+      const filterKiosSelect = document.getElementById('filter-kios-select');
+      if (filterKiosSelect) {
+        filterKiosSelect.onchange = (e) => {
+          state.filterKiosId = e.target.value;
+          render();
+        };
+      }
+      document.querySelectorAll('[data-edit-prod]').forEach(btn => {
+        btn.onclick = () => {
+          const p = state.produkList.find(x => x.id === btn.getAttribute('data-edit-prod'));
+          if (p) openProdukFormModal(p);
+        };
+      });
+      document.querySelectorAll('[data-del-prod]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute('data-del-prod');
+          try {
+            if (IS_PREVIEW) previewStore.produk = previewStore.produk.filter(p => p.id !== id);
+            else await supabase.from('produk').delete().eq('id', id);
+            await loadData();
+            render();
+            showToast('Produk dihapus.');
+          } catch (err) {
+            showToast('Gagal menghapus: ' + err.message, 'error');
+          }
+        };
+      });
+
+      // Utang events (Admin)
+      const filterUtangKiosSelect = document.getElementById('filter-utang-kios-select');
+      if (filterUtangKiosSelect) {
+        filterUtangKiosSelect.onchange = (e) => {
+          state.filterUtangKiosId = e.target.value;
+          render();
+        };
+      }
+
+      const btnUpdateUtang = document.getElementById('btn-update-utang');
+      if (btnUpdateUtang) btnUpdateUtang.onclick = () => handleManualUpdate(btnUpdateUtang);
+
+      const btnAddUtang = document.getElementById('btn-add-utang');
+      if (btnAddUtang) btnAddUtang.onclick = () => openUtangFormModal();
+
+      document.querySelectorAll('[data-lunas-utang]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute('data-lunas-utang');
+          const u = state.utangList.find(x => x.id === id);
+          if (!u) return;
+          const newStatus = u.status === 'lunas' ? 'belum_lunas' : 'lunas';
+          try {
+            if (IS_PREVIEW) u.status = newStatus;
+            else await supabase.from('utang').update({ status: newStatus }).eq('id', id);
+            await loadData();
+            render();
+            showToast(newStatus === 'lunas' ? 'Utang ditandai Lunas.' : 'Status diubah menjadi Belum Lunas.');
+          } catch (err) {
+            showToast('Gagal memperbarui status: ' + err.message, 'error');
+          }
+        };
+      });
+      document.querySelectorAll('[data-edit-utang]').forEach(btn => {
+        btn.onclick = () => {
+          const u = state.utangList.find(x => x.id === btn.getAttribute('data-edit-utang'));
+          if (u) openUtangFormModal(u);
+        };
+      });
+      document.querySelectorAll('[data-del-utang]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute('data-del-utang');
+          try {
+            if (IS_PREVIEW) previewStore.utang = previewStore.utang.filter(x => x.id !== id);
+            else await supabase.from('utang').delete().eq('id', id);
+            await loadData();
+            render();
+            showToast('Catatan utang dihapus.');
+          } catch (err) {
+            showToast('Gagal menghapus: ' + err.message, 'error');
+          }
+        };
+      });
+
+      // Tema events (Admin)
+      const formTema = document.getElementById('form-tema');
+      if (formTema) {
+        let newLogo = state.theme.logo_url || '';
+        let newBg = state.theme.bg_image_url || '';
+
+        document.getElementById('tema-logo-input').onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          newLogo = await compressImage(file, 300, 0.8);
+          document.getElementById('tema-logo-preview').innerHTML = `<img src="${newLogo}" class="w-16 h-16 rounded-xl object-cover border border-emerald-200 shadow-sm bg-white" />`;
+        };
+        document.getElementById('tema-bg-input').onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          newBg = await compressImage(file, 1080, 0.7);
+          document.getElementById('tema-bg-preview').innerHTML = `<img src="${newBg}" class="w-full h-full object-cover" />`;
+        };
+        document.getElementById('btn-reset-tema').onclick = async () => {
+          newBg = '';
+          newLogo = '';
+          state.theme = { nama_aplikasi: 'Jagat Tani Manunggal', bg_image_url: '', logo_url: '' };
+          if (IS_PREVIEW) previewStore.tema = { ...state.theme };
+          else await supabase.from('pengaturan_tema').upsert({ id: 1, ...state.theme });
+          applyThemeBackground();
+          render();
+          showToast('Tema dikembalikan ke bawaan.');
+        };
+        formTema.onsubmit = async (e) => {
+          e.preventDefault();
+          const payload = {
+            nama_aplikasi: document.getElementById('tema-nama-input').value.trim() || 'Jagat Tani Manunggal',
+            logo_url: newLogo,
+            bg_image_url: newBg,
+            updated_at: new Date().toISOString()
+          };
+          try {
+            if (IS_PREVIEW) previewStore.tema = { ...payload };
+            else await supabase.from('pengaturan_tema').upsert({ id: 1, ...payload });
+            state.theme = { ...payload };
+            applyThemeBackground();
+            render();
+            showToast('Tema & Logo berhasil disimpan!');
+          } catch (err) {
+            showToast('Gagal menyimpan tema: ' + err.message, 'error');
+          }
+        };
+      }
+    }
+
+    // =========================================================================
+    // INISIALISASI APLIKASI
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (!IS_PREVIEW && supabase) {
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData?.session?.user) {
+            state.user = {
+              role: 'admin',
+              id: sessionData.session.user.id,
+              nama: 'Administrator',
+              email: sessionData.session.user.email
+            };
+            state.activeTab = 'dashboard';
+          } else {
+            const savedKios = localStorage.getItem('jtm_kios_session');
+            if (savedKios) {
+              state.user = JSON.parse(savedKios);
+              state.activeTab = 'produk';
+            }
+          }
+        }
+        await loadData();
+      } catch (err) {
+        console.error(err);
+      }
+      render();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
