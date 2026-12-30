@@ -685,6 +685,9 @@
                 <td class="py-3 px-4 text-sm font-bold text-slate-800 whitespace-nowrap">${p.stok} <span class="text-xs font-normal text-slate-500">${escapeHtml(p.satuan || 'pcs')}</span></td>
                 <td class="py-3 px-4 text-sm font-extrabold text-emerald-700 whitespace-nowrap">${formatRupiah(p.harga)}</td>
                 <td class="py-3 px-4 text-right whitespace-nowrap">
+                  ${p.gambar_url
+                    ? `<button data-dl-prod-img="${p.id}" class="p-2 rounded-lg text-emerald-600 hover:bg-emerald-50" title="Download Gambar"><i class="fa-solid fa-download"></i></button>`
+                    : `<button type="button" disabled class="p-2 rounded-lg text-slate-300 cursor-not-allowed" title="Belum ada gambar"><i class="fa-solid fa-download"></i></button>`}
                   <button data-edit-prod="${p.id}" class="p-2 rounded-lg text-sky-600 hover:bg-sky-50" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
                   <button data-del-prod="${p.id}" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" title="Hapus"><i class="fa-solid fa-trash"></i></button>
                 </td>
@@ -1666,28 +1669,30 @@
         };
       });
 
-      // Produk events
-      const btnUpdateProduk = document.getElementById('btn-update-produk');
-      if (btnUpdateProduk) btnUpdateProduk.onclick = () => handleManualUpdate(btnUpdateProduk);
-      const btnAddProduk = document.getElementById('btn-add-produk');
-      if (btnAddProduk) btnAddProduk.onclick = () => openProdukFormModal();
-      const inputSearch = document.getElementById('input-search-produk');
-      if (inputSearch) {
-        inputSearch.oninput = (e) => {
-          state.searchQuery = e.target.value;
-          const pos = e.target.selectionStart;
-          render();
-          const el = document.getElementById('input-search-produk');
-          if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+      document.querySelectorAll('[data-dl-prod-img]').forEach(btn => {
+        btn.onclick = () => {
+          const p = state.produkList.find(x => x.id === btn.getAttribute('data-dl-prod-img'));
+          if (!p || !p.gambar_url) {
+            showToast('Produk ini belum memiliki gambar.', 'info');
+            return;
+          }
+          try {
+            const safeName = (p.nama_produk || 'produk')
+              .replace(/[^a-zA-Z0-9\s\-_]/g, '')
+              .trim()
+              .replace(/\s+/g, '_') || 'produk';
+            const a = document.createElement('a');
+            a.href = p.gambar_url;
+            a.download = `${safeName}.jpg`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast(`Mengunduh gambar ${p.nama_produk}...`);
+          } catch (err) {
+            showToast('Gagal mengunduh gambar: ' + err.message, 'error');
+          }
         };
-      }
-      const filterKiosSelect = document.getElementById('filter-kios-select');
-      if (filterKiosSelect) {
-        filterKiosSelect.onchange = (e) => {
-          state.filterKiosId = e.target.value;
-          render();
-        };
-      }
+      });
       document.querySelectorAll('[data-edit-prod]').forEach(btn => {
         btn.onclick = () => {
           const p = state.produkList.find(x => x.id === btn.getAttribute('data-edit-prod'));
